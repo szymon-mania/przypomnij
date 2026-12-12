@@ -19,9 +19,18 @@ jobs:
           cd dystrybucja
           sha256sum -c SHA256SUMS
           tag="$(cat VERSION)"
+          [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          named="Przypomnij-${tag#v}.apk"
+          cp Przypomnij.apk "$named"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" -p Przypomnij.apk -D "$RUNNER_TEMP"
             cmp Przypomnij.apk "$RUNNER_TEMP/Przypomnij.apk"
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$named"; then
+              gh release download "$tag" -p "$named" -D "$RUNNER_TEMP"
+              cmp "$named" "$RUNNER_TEMP/$named"
+            else
+              gh release upload "$tag" "$named"
+            fi
           else
-            gh release create "$tag" Przypomnij.apk --target "$GITHUB_SHA" --title "Przypomnij ${tag#v}" --notes "Fiszki offline na Androida. Pobierz Przypomnij.apk i otwórz plik na telefonie."
+            gh release create "$tag" "$named" Przypomnij.apk --target "$GITHUB_SHA" --title "Przypomnij ${tag#v}" --notes "Pobierz $named i otwórz plik na telefonie."
           fi

@@ -15,7 +15,19 @@ details{width:100%;background:#fffdf5;border-radius:15px;box-shadow:3px 6px 0 #9
 </style>
 <header><strong>Przypomnij</strong><a href="https://github.com/szymon-mania/przypomnij/releases">Wydania</a></header>
 <main><section><h1>Twoje fiszki pod ręką.</h1><p>Twórz własne zestawy i wracaj do kart, które sprawiają Ci trudność. Wybierz odpowiedź z listy, a potem wpisz ją z pamięci. Wszystko działa offline.</p>
-<a class="download" href="https://github.com/szymon-mania/przypomnij/releases/latest/download/Przypomnij.apk">↓ Pobierz na Androida</a><small>Plik APK · Android 6.0 lub nowszy</small></section>
+<a class="download" href="https://github.com/szymon-mania/przypomnij/releases/download/v0.3.2/Przypomnij-0.3.2.apk">↓ Pobierz na Androida</a><small>Plik APK · Android 6.0 lub nowszy</small></section>
 <div class="sample"><details><summary>Przykładowa fiszka<span>W czym mierzymy natężenie prądu?</span><small>Pokaż lub ukryj odpowiedź</small></summary><p>W amperach (A).</p></details></div></main>
 <footer><span>Przypomnij</span><a href="https://github.com/szymon-mania/przypomnij">Repozytorium projektu</a></footer>
+<script>
+async function refreshDownload() {
+  const response = await fetch('https://api.github.com/repos/szymon-mania/przypomnij/releases/latest');
+  if (!response.ok) return;
+  const release = await response.json();
+  if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
+  const name = 'Przypomnij-' + release.tag_name.slice(1) + '.apk';
+  if (!release.assets.some(file => file.name === name)) return;
+  document.querySelector('.download').href = 'https://github.com/szymon-mania/przypomnij/releases/download/' + release.tag_name + '/' + name;
+}
+refreshDownload().catch(() => {});
+</script>
 </html>
